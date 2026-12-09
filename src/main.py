@@ -177,10 +177,23 @@ def main():
 
     # Kiểm tra 3 ngày gần nhất để hạn chế bỏ sót
     # trường hợp nguồn cập nhật chậm.
-    documents = get_new_documents(
-        days=3,
-        max_items=30,
-    )
+        try:
+        documents = get_new_documents(
+            days=3,
+            max_items=30,
+        )
+    except Exception as exc:
+        error_report = (
+            "⚠️ CẢNH BÁO: KHÔNG THỂ KIỂM TRA VĂN BẢN PHÁP LUẬT\n\n"
+            f"Thời gian: {vietnam_now().strftime('%d/%m/%Y %H:%M')}\n"
+            f"Lỗi: {type(exc).__name__}: {exc}\n\n"
+            "Hệ thống chưa thể xác minh dữ liệu hôm nay. "
+            "Đây không phải thông báo không có văn bản mới."
+        )
+
+        print(error_report)
+        send_telegram(error_report)
+        raise
 
     print(f"Tìm thấy {len(documents)} văn bản.")
 
